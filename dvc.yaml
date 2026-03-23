@@ -1,0 +1,121 @@
+# ============================================================
+# DVC Pipeline Definition
+# Run: dvc repro        — execute the full pipeline
+# Run: dvc repro ingest — execute only the ingest stage
+# Run: dvc dag          — visualise the DAG
+# ============================================================
+
+stages:
+
+  ingest:
+    cmd: python -m pipelines.ingest
+    deps:
+      - pipelines/ingest.py
+      - src/data/ingester.py
+      - src/data/validator.py
+      - src/data/preprocessor.py
+      - src/utils/logging.py
+      - src/utils/config.py
+    params:
+      - data
+      - validation
+      - preprocessing
+      - mlflow.experiment_name
+      - mlflow.run_tags
+    outs:
+      - data/interim/train.parquet:
+          cache: true
+      - data/interim/val.parquet:
+          cache: true
+      - data/interim/test.parquet:
+          cache: true
+    metrics:
+      - data/interim/ingestion_metrics.json:
+          cache: false
+
+  feature_engineering:
+    cmd: python -m pipelines.features
+    deps:
+      - pipelines/features.py
+      - src/features/eda.py
+      - src/features/engineer.py
+      - src/features/selector.py
+      - data/interim/train.parquet
+      - data/interim/val.parquet
+      - data/interim/test.parquet
+    params:
+      - data.target_column
+      - features
+      - mlflow.experiment_name
+      - mlflow.run_tags
+      - mlflow.log_artifacts
+    outs:
+      - data/processed/train_features.parquet:
+          cache: true
+      - data/processed/val_features.parquet:
+          cache: true
+      - data/processed/test_features.parquet:
+          cache: true
+      - reports/features/selected_features.json:
+          cache: false
+    metrics:
+      - data/processed/feature_metrics.json:
+          cache: false
+
+  train:
+    cmd: python -m pipelines.train
+    deps:
+      - pipelines/train.py
+      - src/models/base.py
+      - src/models/_adapters.py
+      - src/models/trainer.py
+      - src/models/tuner.py
+      - src/models/evaluator.py
+      - src/utils/mlflow_utils.py
+      - data/processed/train_features.parquet
+      - data/processed/val_features.parquet
+      - data/processed/test_features.parquet
+    params:
+      - data.target_column
+      - training
+      - tuning
+      - evaluation
+      - mlflow
+    outs:
+      - models/trained/model.pkl:
+          cache: true
+      - reports/models/evaluation_report.json:
+          cache: false
+    metrics:
+      - models/trained/metrics.json:
+          cache: false
+    plots:
+      - reports/models/confusion_matrix.csv:
+          cache: false
+      - reports/models/roc_curve.csv:
+          cache: false
+
+  deploy:
+    cmd: python -m pipelines.deploy
+    deps:
+      - pipelines/deploy.py
+      - src/deployment/packager.py
+      - src/deployment/server.py
+      - src/deployment/monitor.py
+      - models/trained/model.pkl
+      - data/processed/train_features.parquet
+      - data/processed/val_features.parquet
+    params:
+      - data.target_column
+      - mlflow
+      - monitoring
+    outs:
+      - models/serving/model.pkl:
+          cache: true
+      - models/serving/feature_schema.json:
+          cache: false
+      - models/serving/model_card.json:
+          cache: false
+    metrics:
+      - reports/deployment_report.json:
+          cache: false

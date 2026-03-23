@@ -1,0 +1,31 @@
+# Azure environment overrides
+environment: azure
+
+logging:
+  level: INFO
+  format: json
+
+mlflow:
+  tracking_uri: ${MLFLOW_TRACKING_URI}
+  artifact_root: wasbs://${AZURE_CONTAINER_NAME}@${AZURE_STORAGE_ACCOUNT}.blob.core.windows.net/mlflow-artifacts
+
+data:
+  storage_backend: azure
+  storage_account: ${AZURE_STORAGE_ACCOUNT}
+  container_name: ${AZURE_CONTAINER_NAME}
+  blob_prefix: data/
+
+model:
+  artifact_dir: wasbs://${AZURE_CONTAINER_NAME}@${AZURE_STORAGE_ACCOUNT}.blob.core.windows.net/models/trained
+  serving_dir: wasbs://${AZURE_CONTAINER_NAME}@${AZURE_STORAGE_ACCOUNT}.blob.core.windows.net/models/deployed
+
+serving:
+  host: 0.0.0.0
+  port: 8080
+  workers: 4
+  reload: false
+
+monitoring:
+  enabled: true
+  drift_threshold: 0.1
+  alert_on_drift: true

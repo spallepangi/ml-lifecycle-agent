@@ -1,0 +1,35 @@
+# ============================================================
+# Base configuration — shared across all environments
+# Environment-specific files (local.yaml, aws.yaml, etc.)
+# override these values.
+# ============================================================
+
+environment: local                  # local | aws | gcp | azure
+
+logging:
+  level: INFO
+  format: text                      # text | json
+  file: null                        # null = stdout only
+
+mlflow:
+  tracking_uri: http://localhost:5000
+  artifact_root: ./experiments
+
+data:
+  storage_backend: local            # local | s3 | gcs | azure
+  local_data_dir: ./data
+
+model:
+  artifact_dir: ./models/trained
+  serving_dir: ./models/deployed
+
+serving:
+  host: 0.0.0.0
+  port: 8080
+  workers: 1
+  reload: false
+
+monitoring:
+  enabled: false
+  drift_threshold: 0.1
+  alert_on_drift: false

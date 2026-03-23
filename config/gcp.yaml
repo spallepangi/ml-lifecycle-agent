@@ -1,0 +1,32 @@
+# GCP environment overrides
+environment: gcp
+
+logging:
+  level: INFO
+  format: json
+
+mlflow:
+  tracking_uri: ${MLFLOW_TRACKING_URI}
+  artifact_root: gs://${GCS_BUCKET}/mlflow-artifacts
+
+data:
+  storage_backend: gcs
+  gcs_bucket: ${GCS_BUCKET}
+  gcs_prefix: data/
+  project_id: ${GCP_PROJECT_ID}
+  region: ${GCP_REGION}
+
+model:
+  artifact_dir: gs://${GCS_BUCKET}/models/trained
+  serving_dir: gs://${GCS_BUCKET}/models/deployed
+
+serving:
+  host: 0.0.0.0
+  port: 8080
+  workers: 4
+  reload: false
+
+monitoring:
+  enabled: true
+  drift_threshold: 0.1
+  alert_on_drift: true

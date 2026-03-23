@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "ml-lifecycle-agent"
+version = "0.1.0"
+description = "Production-grade ML lifecycle agent for end-to-end data science workflows"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "pipelines*"]
+
+# --- Black ---
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+
+# --- Ruff ---
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "ANN", "S", "B", "A", "C4", "PT"]
+ignore = ["ANN101", "ANN102", "ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN", "S101"]
+"notebooks/**" = ["ANN", "E501"]
+
+# --- Mypy ---
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+exclude = ["notebooks/", "scripts/"]
+
+# --- Pytest ---
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+addopts = "--cov=src --cov-report=term-missing --cov-report=html -p no:warnings"
+log_cli = true
+log_cli_level = "INFO"
+
+# --- Coverage ---
+[tool.coverage.run]
+source = ["src"]
+omit = ["tests/*", "notebooks/*"]

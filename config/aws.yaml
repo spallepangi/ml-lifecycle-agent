@@ -1,0 +1,32 @@
+# AWS environment overrides
+environment: aws
+
+logging:
+  level: INFO
+  format: json
+
+mlflow:
+  # Point to a remote MLflow server (e.g., on EC2 or SageMaker)
+  tracking_uri: ${MLFLOW_TRACKING_URI}
+  artifact_root: s3://${AWS_S3_BUCKET}/mlflow-artifacts
+
+data:
+  storage_backend: s3
+  s3_bucket: ${AWS_S3_BUCKET}
+  s3_prefix: data/
+  region: ${AWS_DEFAULT_REGION}
+
+model:
+  artifact_dir: s3://${AWS_S3_BUCKET}/models/trained
+  serving_dir: s3://${AWS_S3_BUCKET}/models/deployed
+
+serving:
+  host: 0.0.0.0
+  port: 8080
+  workers: 4
+  reload: false
+
+monitoring:
+  enabled: true
+  drift_threshold: 0.1
+  alert_on_drift: true

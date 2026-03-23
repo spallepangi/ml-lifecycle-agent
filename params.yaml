@@ -1,0 +1,56 @@
+data:
+  source: data/raw/sample.csv
+  target_column: churn
+  test_size: 0.2
+  val_size: 0.1
+  random_state: 42
+  encoding: utf-8
+validation:
+  null_threshold: 0.5
+  min_rows: 10
+  raise_on_failure: true
+preprocessing:
+  drop_duplicates: true
+  fill_strategy: median
+  outlier_method: iqr
+  outlier_threshold: 1.5
+  scale_method: standard
+features:
+  max_features: 50
+  selection_method: mutual_info
+  random_state: 42
+  correlation_threshold: 0.9
+  variance_threshold: 0.01
+  polynomial_degree: 1
+  interaction_terms: false
+  skew_threshold: 1.0
+  max_interaction_cols: 10
+  n_top_importances: 10
+training:
+  model_type: xgboost
+  cv_folds: 5
+  scoring_metric: f1_weighted
+  random_state: 42
+  n_jobs: -1
+tuning:
+  enabled: true
+  framework: optuna
+  n_trials: 15
+  timeout_seconds: 3600
+  direction: maximize
+evaluation:
+  threshold: 0.5
+  generate_shap: true
+  generate_confusion_matrix: true
+  export_metrics: true
+monitoring:
+  drift_threshold: 0.1
+  reference_window_days: 30
+mlflow:
+  experiment_name: ml-lifecycle-default
+  run_tags:
+    team: data-science
+    project: ml-lifecycle-agent
+  log_artifacts: true
+  register_model: false
+  model_registry_name: ml-lifecycle-model

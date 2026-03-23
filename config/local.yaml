@@ -1,0 +1,21 @@
+# Local development environment overrides
+environment: local
+
+logging:
+  level: DEBUG
+  format: text
+
+mlflow:
+  tracking_uri: http://localhost:5000
+  artifact_root: ./experiments
+
+data:
+  storage_backend: local
+  local_data_dir: ./data
+
+serving:
+  reload: true
+  workers: 1
+
+monitoring:
+  enabled: false
